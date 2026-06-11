@@ -1,30 +1,44 @@
-# Android / Gradle build
-*.iml
+# ───────────────────────── Android / Gradle 构建产物 ─────────────────────────
+# 这些是编译生成的，体积大（app/build 可达上百 MB），绝不入库，clone 后重新构建即可。
 .gradle/
-/local.properties
-/.idea/
-.DS_Store
+build/
 /build/
+app/build/
+**/build/
 /captures
 .externalNativeBuild
-.cxx
+.cxx/
+release/
+
+# 编译产物 / 包
 *.apk
+*.aar
 *.aab
 *.ap_
 *.dex
+*.class
 
-# 各 module 的 build 产物
-app/build/
-**/build/
-
-# Android Studio / IntelliJ
+# ───────────────────────── 本机/IDE 配置（因人而异，不该共享）─────────────────────────
+# local.properties 含本机 SDK 路径，每台机器不同，且可能泄露目录结构。
+/local.properties
+*.iml
 .idea/
-*.log
+/.idea/
 
-# Keystore（签名密钥，绝不入库）
+# ───────────────────────── 日志 / 临时 / 崩溃转储 ─────────────────────────
+*.log
+*.hprof          # 内存 dump，调试 OOM 时生成在根目录，几十 MB
+.kotlin/         # Kotlin 增量编译缓存
+.DS_Store        # macOS Finder 元数据
+
+# ───────────────────────── 签名密钥（安全：绝不入库）─────────────────────────
+# 一旦泄露，别人就能用你的签名发布冒名 App。务必本地保管 + 备份。
 *.jks
 *.keystore
+keystore.properties
 
-# 字体源文件可选：若放了商用字体且授权不允许公开，可在此忽略
-# app/src/main/assets/xiansheng_brush.ttf
-# app/src/main/assets/xiansheng_note.ttf
+# ───────────────────────── 说明 ─────────────────────────
+# 以下【有意入库】，不要忽略：
+#   - app/src/main/assets/*.ttf   三款 OFL 手写体（保留全字库，加句子不缺字）
+#   - design/*.png                图标设计原图（设计存档）
+#   - gradle/wrapper/*.jar        Gradle Wrapper 二进制（保证 clone 即可构建）
