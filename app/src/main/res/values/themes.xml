@@ -1,0 +1,9 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 纸张米白主题，状态栏融入背景 -->
+    <style name="Theme.Xiansheng" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#F4F0E6</item>
+        <item name="android:navigationBarColor">#F4F0E6</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+</resources>

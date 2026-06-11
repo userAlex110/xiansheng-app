@@ -1,0 +1,30 @@
+# Android / Gradle build
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# 各 module 的 build 产物
+app/build/
+**/build/
+
+# Android Studio / IntelliJ
+.idea/
+*.log
+
+# Keystore（签名密钥，绝不入库）
+*.jks
+*.keystore
+
+# 字体源文件可选：若放了商用字体且授权不允许公开，可在此忽略
+# app/src/main/assets/xiansheng_brush.ttf
+# app/src/main/assets/xiansheng_note.ttf

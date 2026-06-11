@@ -1,0 +1,10 @@
+<resources>
+    <color name="paper">#F4F0E6</color>
+    <color name="paper2">#ECE5D4</color>
+    <color name="ink">#2B2A26</color>
+    <color name="ink_soft">#6F6A5D</color>
+    <color name="accent">#A23B2E</color>
+    <color name="line">#D8D0BD</color>
+    <!-- App 图标背景：迅之先生头像图的深藏青底 -->
+    <color name="icon_bg">#13111E</color>
+</resources>
