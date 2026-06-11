@@ -96,7 +96,17 @@ fun renderWidgetCard(context: Context, s: Saying?, size: Int = 600): Bitmap {
     return bmp
 }
 
-/** 按手动换行符切分，再对超出 maxWidth 的行做自动折行。 */
+/** 不能出现在行首的标点（中文避头点）：换行时若落到行首，须拉回上一行行尾。 */
+private const val NO_LINE_START = "，。、；：！？）】》」』,.;:!?)]}…"
+
+/** 不能出现在行尾的标点（避尾点）：如左括号/引号，须连同下一字一起移到下一行。 */
+private const val NO_LINE_END = "（【《「『([{"
+
+/**
+ * 按手动换行符切分，再对超出 maxWidth 的行做自动折行。
+ * 遵守中文排版「避头点」：逗号、句号等标点不会落到行首，
+ * 一旦折行后行首是这类标点，就把它收回到上一行末尾（宁可上一行略超宽）。
+ */
 private fun wrapLines(text: String, paint: Paint, maxWidth: Float): List<String> {
     val out = ArrayList<String>()
     text.split("\n").forEach { raw ->
@@ -106,8 +116,24 @@ private fun wrapLines(text: String, paint: Paint, maxWidth: Float): List<String>
             val sb = StringBuilder()
             raw.forEach { c ->
                 if (paint.measureText(sb.toString() + c) > maxWidth && sb.isNotEmpty()) {
-                    out.add(sb.toString())
-                    sb.clear()
+                    if (c in NO_LINE_START) {
+                        // 避头点：这个标点不另起一行，跟着上一行一起断（上一行多容它一个字）
+                        sb.append(c)
+                        out.add(sb.toString())
+                        sb.clear()
+                        return@forEach
+                    }
+                    // 避尾点：上一行末尾若是左括号/引号，把它挪到新行行首，别让它孤悬行尾
+                    if (sb.isNotEmpty() && sb.last() in NO_LINE_END) {
+                        val moved = sb.last()
+                        sb.deleteCharAt(sb.length - 1)
+                        if (sb.isNotEmpty()) out.add(sb.toString())
+                        sb.clear()
+                        sb.append(moved)
+                    } else {
+                        out.add(sb.toString())
+                        sb.clear()
+                    }
                 }
                 sb.append(c)
             }
