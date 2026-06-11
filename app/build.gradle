@@ -4,6 +4,14 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
+// 读取项目外的签名配置（keystore.properties 不入库）。没有该文件时 release 退回未签名调试签名，便于他人 clone 后仍能构建。
+def keystorePropsFile = rootProject.file("keystore.properties")
+def hasKeystore = keystorePropsFile.exists()
+def keystoreProps = new Properties()
+if (hasKeystore) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
 android {
     namespace 'cn.jixinletter.xiansheng'
     compileSdk 36
@@ -16,10 +24,25 @@ android {
         versionName "1.0"
     }
 
+    signingConfigs {
+        if (hasKeystore) {
+            release {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // 有签名配置就用正式签名，否则保持默认（未签名 release）
+            if (hasKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     compileOptions {

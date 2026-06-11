@@ -1,52 +1,47 @@
 # 先生说（xiansheng-app）
 
-迅之先生 · 每日一句。一个原生 Android App：每天早上 10 点解锁一条「双句体」——上句是先生看透世事的冷句子（逐字浮现，像有人一笔一笔写给你），下句是憨憨的大白话批注。可往回翻历史、看不到未来、一键存图分享，还带一个桌面小组件。
+> 迅之先生 · 每日一句
 
-跟 myLetter 寄信服务**完全独立**，不碰那 4 个云函数和 `letters` 集合，放在同一个仓库里也互不影响。
+一个原生 Android App。每天早上 10 点，迅之先生讲一条「双句体」：
 
----
+- **上句**：看透世事的冷句子，在主界面**逐字浮现**，像有人一笔一笔写给你。
+- **下句**：憨憨的大白话「先生批注」，朱红色，短、白、戳心——这是用来分享传播的钩子。
 
-## 一、在电脑上跑起来（你需要做的）
+往回可以翻看历史，未来的看不到；一键存成图片分享，还带一个能放桌面的小组件。
 
-这个项目的代码已经写好了，但**编译成手机能装的 App 需要 Android Studio**（这一步我在云端做不了）。
-
-### 1. 安装 Android Studio（你想装到外置硬盘）
-
-去 https://developer.android.com/studio 下载。安装时注意两处可以指向外置硬盘，省内置空间：
-
-- **安装目录**：安装过程里可以自定义 Android Studio 程序的位置。
-- **SDK 目录（占空间大头，几个 G）**：首次启动会让你选 Android SDK Location，把它指到外置硬盘上的一个文件夹，比如 `/Volumes/你的硬盘/AndroidSdk`。
-- **Gradle 缓存**（可选，也很占空间）：在 Settings → Build Tools → Gradle，或设置环境变量 `GRADLE_USER_HOME` 指到外置硬盘。
-
-注意：外置硬盘平时要插着，拔了就编译不了。
-
-### 2. 打开项目
-
-Android Studio → Open → 选中 `xiansheng-app` 这个文件夹（不是它的上一层）。第一次打开会自动下载 Gradle 和依赖，需要联网、耐心等几分钟。
-
-### 3. 跑起来
-
-插上安卓手机（开开发者模式 + USB 调试），或用 Studio 内置模拟器，点绿色三角 ▶ Run。装上后就能看到「先生说」。
+<p align="center">
+  <img src="design/xiansheng_avatar_source.png" width="160" alt="迅之先生" />
+</p>
 
 ---
 
-## 二、手写字体（已内置）
+## 它长什么样
 
-仓库里已经放好了三款开源可商用手写体（Google Fonts，SIL OFL 协议），App 会自动加载，观感就是手写的味道：
-
-- `app/src/main/assets/xiansheng_brush.ttf` —— 上句（先生的话，毛笔楷书 Ma Shan Zheng）
-- `app/src/main/assets/xiansheng_note.ttf` —— 下句（朱批，行书 Zhi Mang Xing）
-- `app/src/main/assets/xiansheng_sign.ttf` —— 日期/落款（龙藏体 Long Cang）
-
-想换字体就替换同名文件即可。代码里做了优雅降级：哪个文件缺失就自动退回系统衬线体，不会报错（见 `ui/Fonts.kt`）。
+- **逐字浮现**：上句像手写一样一个字一个字显现，写完才落朱批。
+- **翻书式翻页**：左右滑动翻看往日，一次一页，带翻页动效。
+- **存图分享**：导出一张正方形卡片，纸色背景 + 墨字 + 朱批 + 落款，跟桌面小组件同款样式。
+- **桌面小组件**：一张静态卡片显示当天那条，点一下打开 App，每天 10 点自动换新。
+- **手写味道**：内置三款开源手写体（毛笔楷书 / 行书 / 龙藏体），上句、批注、落款各用其一。
 
 ---
 
-## 三、以后怎么加句子 / 改解锁时间
+## 安装体验
+
+直接装 APK 即可（无需电脑、无需开发环境）：
+
+1. 拿到 `app-release.apk`（见仓库 Releases，或自己构建，下方有说明）。
+2. 传到安卓手机，点开安装。首次安装系统会提示「允许安装未知来源应用」，同意即可。
+3. 打开「先生说」，长按桌面空白处 → 添加小组件 → 找到「先生说」。
+
+> iOS 没有，这是原生安卓 App。
+
+---
+
+## 以后怎么加句子 / 改解锁时间
 
 ### 加句子
 
-编辑 `app/src/main/assets/sentences.json`，按格式加一行（按日期排好）：
+编辑 `app/src/main/assets/sentences.json`，按日期顺序加一条：
 
 ```json
 { "date": "2026-06-21", "say": "上句\n可以换行", "note": "下句大白话批注" }
@@ -54,13 +49,13 @@ Android Studio → Open → 选中 `xiansheng-app` 这个文件夹（不是它�
 
 - `date` 是这条的**解锁日期**，到那天早上 10 点自动出现。
 - `say` 里用 `\n` 换行。
-- 一次可以把未来一两周的都写好排上日期，App 会自己按天解锁，你不用每天管。
+- 可以一次把未来一两周的都排好日期，App 会自己按天解锁，不用每天管。
 
-改完重新打包 App 即可（这是离线内置数据；如果以后想做成「不重新发版也能更新句子」，可以改成从你的服务器拉 JSON，到时候再说）。
+改完重新打包即可（这是离线内置数据）。
 
 ### 改解锁时间
 
-打开 `app/.../data/Saying.kt`，改这一行：
+打开 `app/src/main/java/cn/jixinletter/xiansheng/data/Saying.kt`，改这一行：
 
 ```kotlin
 val UNLOCK_TIME: LocalTime = LocalTime.of(10, 0)   // 想凌晨0点就改成 LocalTime.MIDNIGHT
@@ -68,12 +63,12 @@ val UNLOCK_TIME: LocalTime = LocalTime.of(10, 0)   // 想凌晨0点就改成 Loc
 
 ---
 
-## 四、项目结构速览
+## 项目结构速览
 
 ```
 xiansheng-app/
 ├─ app/src/main/
-│  ├─ assets/sentences.json          # 句子内容（你以后主要改这里）
+│  ├─ assets/sentences.json          # 句子内容（以后主要改这里）
 │  ├─ assets/*.ttf                    # 三款内置手写体（OFL 可商用）
 │  ├─ java/cn/jixinletter/xiansheng/
 │  │  ├─ MainActivity.kt             # 入口 + 存图分享（正方形卡片）
@@ -87,6 +82,19 @@ xiansheng-app/
 └─ build.gradle / settings.gradle    # Gradle 配置
 ```
 
-## 关于小组件的一个说明
+技术栈：Kotlin + Jetpack Compose（主界面）+ Glance（桌面小组件）+ WorkManager（每天 10 点刷新）。minSdk 26（Android 8.0+）。
 
-Android 桌面小组件用的是系统 RemoteViews，**不能跑动画、不能用 WebView**，所以小组件是一张静态卡片（显示当天那条），那个「逐字写出来」的动画留在点开 App 时播放。小组件每天 10 点由后台任务刷新。
+---
+
+## 自己构建（可选）
+
+用 Android Studio 打开本文件夹，点 ▶ Run；或命令行：
+
+```bash
+./gradlew assembleDebug      # 调试包
+./gradlew assembleRelease    # 发布包（输出 app/build/outputs/apk/release/）
+```
+
+## 关于小组件的一点说明
+
+Android 桌面小组件用系统 RemoteViews，**不能跑动画、不能用 WebView**。所以小组件是一张静态卡片（用 Canvas 把手写体卡片画成图片显示），那个「逐字写出来」的动画留在点开 App 时播放。小组件每天 10 点由后台任务刷新成当天那条。
